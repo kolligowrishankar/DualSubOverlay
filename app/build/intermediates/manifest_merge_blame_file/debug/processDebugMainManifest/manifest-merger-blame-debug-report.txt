@@ -1,0 +1,240 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<!--
+3  AndroidManifest.xml
+4  Path: app/src/main/AndroidManifest.xml
+5
+6  DualSub Overlay — Solution B
+7  - No WebView, no DRM issues
+8  - Reads subtitles from ANY app via AccessibilityService
+9  - Draws floating translated overlay using SYSTEM_ALERT_WINDOW
+10  - Works on Netflix app, Prime Video app, YouTube app, Disney+, Max
+11-->
+12<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+13    package="com.dualsubapp"
+14    android:versionCode="2"
+15    android:versionName="2.0.0" >
+16
+17    <uses-sdk
+18        android:minSdkVersion="26"
+19        android:targetSdkVersion="34" />
+20
+21    <!-- ── Core permissions ─────────────────────────────────────── -->
+22    <uses-permission android:name="android.permission.INTERNET" />
+22-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:16:5-67
+22-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:16:22-64
+23    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+23-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:17:5-79
+23-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:17:22-76
+24
+25    <!-- Draw floating overlay above all apps including Netflix -->
+26    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+26-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:20:5-78
+26-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:20:22-75
+27
+28    <!-- Keep translation service alive while streaming -->
+29    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+29-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:23:5-77
+29-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:23:22-74
+30    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+30-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:24:5-89
+30-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:24:22-86
+31
+32    <!-- Prevent CPU sleep while overlay is active -->
+33    <uses-permission android:name="android.permission.WAKE_LOCK" />
+33-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:27:5-68
+33-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:27:22-65
+34
+35    <!-- ── Receive boot completed to restore overlay if it was running ── -->
+36    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+36-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:30:5-81
+36-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:30:22-78
+37
+38    <permission
+38-->[androidx.core:core:1.12.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\e47c55ea751a16df1264aebc6ba74a31\transformed\core-1.12.0\AndroidManifest.xml:22:5-24:47
+39        android:name="com.dualsubapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+39-->[androidx.core:core:1.12.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\e47c55ea751a16df1264aebc6ba74a31\transformed\core-1.12.0\AndroidManifest.xml:23:9-81
+40        android:protectionLevel="signature" />
+40-->[androidx.core:core:1.12.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\e47c55ea751a16df1264aebc6ba74a31\transformed\core-1.12.0\AndroidManifest.xml:24:9-44
+41
+42    <uses-permission android:name="com.dualsubapp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+42-->[androidx.core:core:1.12.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\e47c55ea751a16df1264aebc6ba74a31\transformed\core-1.12.0\AndroidManifest.xml:26:5-97
+42-->[androidx.core:core:1.12.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\e47c55ea751a16df1264aebc6ba74a31\transformed\core-1.12.0\AndroidManifest.xml:26:22-94
+43
+44    <application
+44-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:32:5-93:19
+45        android:name="com.dualsubapp.DualSubApplication"
+45-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:33:9-43
+46        android:allowBackup="true"
+46-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:36:9-35
+47        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+47-->[androidx.core:core:1.12.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\e47c55ea751a16df1264aebc6ba74a31\transformed\core-1.12.0\AndroidManifest.xml:28:18-86
+48        android:debuggable="true"
+49        android:extractNativeLibs="false"
+50        android:hardwareAccelerated="true"
+50-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:37:9-43
+51        android:icon="@android:drawable/sym_def_app_icon"
+51-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:35:9-58
+52        android:label="DualSub"
+52-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:34:9-32
+53        android:supportsRtl="true"
+53-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:38:9-35
+54        android:testOnly="true"
+55        android:theme="@style/AppTheme"
+55-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:39:9-40
+56        android:usesCleartextTraffic="true" >
+56-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:40:9-44
+57
+58        <!-- ── Main launcher activity ──────────────────────────────── -->
+59        <activity
+59-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:43:9-53:20
+60            android:name="com.dualsubapp.MainActivity"
+60-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:44:13-41
+61            android:configChanges="orientation|screenSize|keyboardHidden"
+61-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:47:13-74
+62            android:exported="true"
+62-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:45:13-36
+63            android:launchMode="singleTop"
+63-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:46:13-43
+64            android:windowSoftInputMode="adjustResize" >
+64-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:48:13-55
+65            <intent-filter>
+65-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:49:13-52:29
+66                <action android:name="android.intent.action.MAIN" />
+66-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:50:17-69
+66-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:50:25-66
+67
+68                <category android:name="android.intent.category.LAUNCHER" />
+68-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:51:17-77
+68-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:51:27-74
+69            </intent-filter>
+70        </activity>
+71
+72        <!-- ── Accessibility Service — reads subtitle text from any app ── -->
+73        <!--
+74            This is the CORE of Solution B.
+75            Android calls onAccessibilityEvent() every time any app updates
+76            its UI. We filter for subtitle-looking text nodes and send them
+77            to the overlay for translation.
+78        -->
+79        <service
+79-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:62:9-74:19
+80            android:name="com.dualsubapp.service.SubtitleAccessibilityService"
+80-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:63:13-65
+81            android:exported="true"
+81-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:64:13-36
+82            android:label="DualSub Subtitle Reader"
+82-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:65:13-52
+83            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+83-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:66:13-79
+84            <intent-filter>
+84-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:67:13-69:29
+85                <action android:name="android.accessibilityservice.AccessibilityService" />
+85-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:68:17-92
+85-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:68:25-89
+86            </intent-filter>
+87            <!-- Points to res/xml/accessibility_service_config.xml -->
+88            <meta-data
+88-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:71:13-73:72
+89                android:name="android.accessibilityservice"
+89-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:72:17-60
+90                android:resource="@xml/accessibility_service_config" />
+90-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:73:17-69
+91        </service>
+92
+93        <!-- ── Foreground service — keeps overlay alive ─────────────── -->
+94        <service
+94-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:77:9-84:19
+95            android:name="com.dualsubapp.service.OverlayForegroundService"
+95-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:78:13-61
+96            android:exported="false"
+96-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:79:13-37
+97            android:foregroundServiceType="specialUse" >
+97-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:80:13-55
+98            <property
+98-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:81:13-83:64
+99                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+99-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:82:17-76
+100                android:value="Subtitle translation overlay" />
+100-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:83:17-61
+101        </service>
+102
+103        <!-- ── Settings Activity (opened from overlay gear icon) ────── -->
+104        <activity
+104-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:87:9-91:47
+105            android:name="com.dualsubapp.SettingsActivity"
+105-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:88:13-45
+106            android:exported="false"
+106-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:89:13-37
+107            android:label="DualSub Settings"
+107-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:90:13-45
+108            android:theme="@style/AppTheme" />
+108-->C:\DualSubOverlay\app\src\main\AndroidManifest.xml:91:13-44
+109
+110        <provider
+110-->[androidx.emoji2:emoji2:1.2.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\eea8dcf765fece294f6c706511c63b3a\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
+111            android:name="androidx.startup.InitializationProvider"
+111-->[androidx.emoji2:emoji2:1.2.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\eea8dcf765fece294f6c706511c63b3a\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:25:13-67
+112            android:authorities="com.dualsubapp.androidx-startup"
+112-->[androidx.emoji2:emoji2:1.2.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\eea8dcf765fece294f6c706511c63b3a\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:26:13-68
+113            android:exported="false" >
+113-->[androidx.emoji2:emoji2:1.2.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\eea8dcf765fece294f6c706511c63b3a\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:27:13-37
+114            <meta-data
+114-->[androidx.emoji2:emoji2:1.2.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\eea8dcf765fece294f6c706511c63b3a\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
+115                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+115-->[androidx.emoji2:emoji2:1.2.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\eea8dcf765fece294f6c706511c63b3a\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:30:17-75
+116                android:value="androidx.startup" />
+116-->[androidx.emoji2:emoji2:1.2.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\eea8dcf765fece294f6c706511c63b3a\transformed\jetified-emoji2-1.2.0\AndroidManifest.xml:31:17-49
+117            <meta-data
+117-->[androidx.lifecycle:lifecycle-process:2.7.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\dfb1e67891510ee11c2db927626c8b03\transformed\jetified-lifecycle-process-2.7.0\AndroidManifest.xml:29:13-31:52
+118                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+118-->[androidx.lifecycle:lifecycle-process:2.7.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\dfb1e67891510ee11c2db927626c8b03\transformed\jetified-lifecycle-process-2.7.0\AndroidManifest.xml:30:17-78
+119                android:value="androidx.startup" />
+119-->[androidx.lifecycle:lifecycle-process:2.7.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\dfb1e67891510ee11c2db927626c8b03\transformed\jetified-lifecycle-process-2.7.0\AndroidManifest.xml:31:17-49
+120            <meta-data
+120-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:29:13-31:52
+121                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+121-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:30:17-85
+122                android:value="androidx.startup" />
+122-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:31:17-49
+123        </provider>
+124
+125        <receiver
+125-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:34:9-52:20
+126            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+126-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:35:13-76
+127            android:directBootAware="false"
+127-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:36:13-44
+128            android:enabled="true"
+128-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:37:13-35
+129            android:exported="true"
+129-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:38:13-36
+130            android:permission="android.permission.DUMP" >
+130-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:39:13-57
+131            <intent-filter>
+131-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:40:13-42:29
+132                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+132-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:41:17-91
+132-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:41:25-88
+133            </intent-filter>
+134            <intent-filter>
+134-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:43:13-45:29
+135                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+135-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:44:17-85
+135-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:44:25-82
+136            </intent-filter>
+137            <intent-filter>
+137-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:46:13-48:29
+138                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+138-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:47:17-88
+138-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:47:25-85
+139            </intent-filter>
+140            <intent-filter>
+140-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:49:13-51:29
+141                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+141-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:50:17-95
+141-->[androidx.profileinstaller:profileinstaller:1.3.0] C:\Users\shank\.gradle\caches\9.0.0\transforms\8e141a56df0ff0dea38f08583b3978b7\transformed\jetified-profileinstaller-1.3.0\AndroidManifest.xml:50:25-92
+142            </intent-filter>
+143        </receiver>
+144    </application>
+145
+146</manifest>

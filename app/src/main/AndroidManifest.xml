@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AndroidManifest.xml
+  Path: app/src/main/AndroidManifest.xml
+
+  DualSub Overlay — Solution B
+  - No WebView, no DRM issues
+  - Reads subtitles from ANY app via AccessibilityService
+  - Draws floating translated overlay using SYSTEM_ALERT_WINDOW
+  - Works on Netflix app, Prime Video app, YouTube app, Disney+, Max
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.dualsubapp">
+
+    <!-- ── Core permissions ─────────────────────────────────────── -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Draw floating overlay above all apps including Netflix -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Keep translation service alive while streaming -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Prevent CPU sleep while overlay is active -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- ── Receive boot completed to restore overlay if it was running ── -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".DualSubApplication"
+        android:label="DualSub"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true">
+
+        <!-- ── Main launcher activity ──────────────────────────────── -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ── Accessibility Service — reads subtitle text from any app ── -->
+        <!--
+            This is the CORE of Solution B.
+            Android calls onAccessibilityEvent() every time any app updates
+            its UI. We filter for subtitle-looking text nodes and send them
+            to the overlay for translation.
+        -->
+        <service
+            android:name=".service.SubtitleAccessibilityService"
+            android:exported="true"
+            android:label="DualSub Subtitle Reader"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <!-- Points to res/xml/accessibility_service_config.xml -->
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- ── Foreground service — keeps overlay alive ─────────────── -->
+        <service
+            android:name=".service.OverlayForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Subtitle translation overlay" />
+        </service>
+
+        <!-- ── Settings Activity (opened from overlay gear icon) ────── -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="DualSub Settings"
+            android:theme="@style/AppTheme" />
+
+    </application>
+
+</manifest>
